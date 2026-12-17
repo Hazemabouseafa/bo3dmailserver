@@ -1,0 +1,104 @@
+services:
+  panel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PANEL_ORIGIN: ${PANEL_ORIGIN:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+    expose: ["8080"]
+    volumes:
+      - control:/bridge:ro
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  mailserver:
+    build:
+      context: .
+      dockerfile: Dockerfile.mail
+    networks:
+      default:
+        aliases: ["${MAIL_HOST:?}"]
+    hostname: ${MAIL_HOST:?}
+    restart: unless-stopped
+    stop_grace_period: 1m
+    environment:
+      MAIL_HOST: ${MAIL_HOST:?}
+      OVERRIDE_HOSTNAME: ${MAIL_HOST:?}
+      PUBLIC_IPV4: ${PUBLIC_IPV4:?}
+      SSL_TYPE: manual
+      SSL_CERT_PATH: /srv/tls/fullchain.pem
+      SSL_KEY_PATH: /srv/tls/key.pem
+      ENABLE_OPENDKIM: "1"
+      ENABLE_QUOTAS: "1"
+      PERMIT_DOCKER: none
+      POSTFIX_INET_PROTOCOLS: ipv4
+    ports:
+      - "0.0.0.0:25:25"
+      - "0.0.0.0:587:587"
+      - "0.0.0.0:993:993"
+    volumes:
+      - control:/bridge
+      - tls:/srv/tls:ro
+      - mailconfig:/tmp/docker-mailserver
+      - maildata:/var/mail
+      - mailstate:/var/mail-state
+      - maillogs:/var/log/mail
+      - manager:/var/lib/coolmail
+    healthcheck:
+      test: ["CMD", "python3", "/opt/cm/health.py"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 5
+
+  webmail:
+    image: roundcube/roundcubemail:latest
+    restart: unless-stopped
+    expose: ["80"]
+    environment:
+      ROUNDCUBEMAIL_DB_TYPE: sqlite
+      ROUNDCUBEMAIL_DEFAULT_HOST: ssl://${MAIL_HOST:?}
+      ROUNDCUBEMAIL_DEFAULT_PORT: "993"
+      ROUNDCUBEMAIL_SMTP_SERVER: tls://${MAIL_HOST:?}
+      ROUNDCUBEMAIL_SMTP_PORT: "587"
+    volumes:
+      - roundcube:/var/roundcube/db
+
+  certificates:
+    build:
+      context: .
+      dockerfile: Dockerfile.tls
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [isolated]
+    environment:
+      MAIL_HOST: ${MAIL_HOST:?}
+    volumes:
+      - /data/coolify/proxy/acme.json:/input/acme.json:ro
+      - tls:/out
+
+networks:
+  default: {}
+  isolated:
+    internal: true
+volumes:
+  control:
+  tls:
+  mailconfig:
+  maildata:
+  mailstate:
+  maillogs:
+  manager:
+  roundcube:
+

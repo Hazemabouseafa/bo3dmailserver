@@ -1,0 +1,4 @@
+FROM ghcr.io/docker-mailserver/docker-mailserver:17.0.0
+RUN apt-get update && apt-get install -y --no-install-recommends python3 bind9-dnsutils ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY agent.py mail.py health.py boot.py /opt/cm/
+CMD ["python3","-Bu","/opt/cm/boot.py"]

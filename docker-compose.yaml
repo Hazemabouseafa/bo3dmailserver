@@ -5,8 +5,8 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      PANEL_ORIGIN: ${PANEL_ORIGIN:?}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      PANEL_ORIGIN: ${PANEL_ORIGIN:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     expose: ["8080"]
     volumes:
       - control:/bridge:ro
@@ -26,14 +26,14 @@ services:
       dockerfile: Dockerfile.mail
     networks:
       default:
-        aliases: ["${MAIL_HOST:?}"]
-    hostname: ${MAIL_HOST:?}
+        aliases: ["${MAIL_HOST:-mail.invalid}"]
+    hostname: ${MAIL_HOST:-mail.invalid}
     restart: unless-stopped
     stop_grace_period: 1m
     environment:
-      MAIL_HOST: ${MAIL_HOST:?}
-      OVERRIDE_HOSTNAME: ${MAIL_HOST:?}
-      PUBLIC_IPV4: ${PUBLIC_IPV4:?}
+      MAIL_HOST: ${MAIL_HOST:-mail.invalid}
+      OVERRIDE_HOSTNAME: ${MAIL_HOST:-mail.invalid}
+      PUBLIC_IPV4: ${PUBLIC_IPV4:-}
       SSL_TYPE: manual
       SSL_CERT_PATH: /srv/tls/fullchain.pem
       SSL_KEY_PATH: /srv/tls/key.pem
@@ -66,9 +66,9 @@ services:
     expose: ["80"]
     environment:
       ROUNDCUBEMAIL_DB_TYPE: sqlite
-      ROUNDCUBEMAIL_DEFAULT_HOST: ssl://${MAIL_HOST:?}
+      ROUNDCUBEMAIL_DEFAULT_HOST: ssl://${MAIL_HOST:-mail.invalid}
       ROUNDCUBEMAIL_DEFAULT_PORT: "993"
-      ROUNDCUBEMAIL_SMTP_SERVER: tls://${MAIL_HOST:?}
+      ROUNDCUBEMAIL_SMTP_SERVER: tls://${MAIL_HOST:-mail.invalid}
       ROUNDCUBEMAIL_SMTP_PORT: "587"
     volumes:
       - roundcube:/var/roundcube/db
@@ -83,7 +83,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     networks: [isolated]
     environment:
-      MAIL_HOST: ${MAIL_HOST:?}
+      MAIL_HOST: ${MAIL_HOST:-mail.invalid}
     volumes:
       - /data/coolify/proxy/acme.json:/input/acme.json:ro
       - tls:/out

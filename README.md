@@ -34,7 +34,7 @@ https://github.com/Hazemabouseafa/bo3dmailserver
 1. من Projects اختر المشروع والبيئة، ثم New Resource ثم Public Repository.
 2. الصق رابط المستودع بالأعلى واختر فرع main والسيرفر اللي عليه Traefik.
 3. اختر Build Pack من نوع Docker Compose. اترك معالجة Coolify العادية مفعلة ولا تستخدم Raw. لا تختار Docker Compose Empty. استخدم Base Directory بقيمة / وDocker Compose Location بقيمة /docker-compose.yaml. اضغط Save أو Load Compose File حسب الإصدار.
-4. من Environment Variables أدخل القيم التالية واحدة واحدة. لو Coolify بيعرض متغيرات مطلوبة قبل تحميل الملف، املأها ثم أعد التحميل. لا ترفع ملف .env. استخدم متغيرات وقت التشغيل وأوقف Build Variable لكلمة السر.
+4. من Environment Variables أدخل القيم التالية واحدة واحدة. فعّل Runtime لكل المتغيرات الأربعة. لا تحتاج أي متغير وقت البناء. عطّل Build Variable لكلمة السر ولا ترفع ملف .env. لو ظهر mail.invalid استبدله باسم خادم البريد الحقيقي، فهو مجرد قيمة مؤقتة لقراءة Compose وقت البناء. لو بتحدّث نسخة قديمة، أعد تحميل ملف Compose من main وراجع القيم قبل النشر.
 
 | المتغير | القيمة |
 |---|---|

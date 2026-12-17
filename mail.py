@@ -24,7 +24,9 @@ def settings(domain,ip,user):
 
 
 def deployment():
-    name=os.environ['MAIL_HOST']
+    name=os.environ.get('MAIL_HOST','')
+    require(name and name!='mail.invalid','Set MAIL_HOST in Coolify runtime variables')
+    require(os.environ.get('PUBLIC_IPV4'),'Set PUBLIC_IPV4 in Coolify runtime variables')
     cfg=settings(name.removeprefix('mail.'),os.environ['PUBLIC_IPV4'],'admin')
     require(name=='mail.'+cfg['domain'],'Use a lowercase MAIL_HOST like mail.example.com')
     if STATE.exists():

@@ -2,9 +2,10 @@ import os, secrets, socket, json, time, hashlib, threading
 from flask import Flask, request, jsonify, send_from_directory, abort
 app=Flask(__name__,static_folder=None)
 app.config['MAX_CONTENT_LENGTH']=10000
-origin=os.environ['PANEL_ORIGIN'].rstrip('/')
-assert origin.startswith('https://')
-password=os.environ.pop('ADMIN_PASSWORD')
+origin=os.environ.get('PANEL_ORIGIN','').rstrip('/')
+if not origin.startswith('https://') or len(origin)<=8:
+    raise RuntimeError('Set PANEL_ORIGIN to the dashboard HTTPS URL in Coolify runtime variables')
+password=os.environ.pop('ADMIN_PASSWORD','')
 if len(password)<24:raise RuntimeError('Set a random ADMIN_PASSWORD with 24 or more characters')
 digest=hashlib.sha256(password.encode()).hexdigest()
 del password
